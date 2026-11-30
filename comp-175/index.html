@@ -550,7 +550,7 @@
 
   <div class="quick-links">
     <a href="./#/toc" class="footer-link" target="_self">Schedule</a>
-    <span id="updated-stamp" class="footer-link">Updated: 2026-11-24 08:27 PT</span>
+    <span id="updated-stamp" class="footer-link">Updated: 2026-11-30 12:31 PT</span>
   </div>
 
   <!--
@@ -748,7 +748,7 @@
               <td>Week 15</td>
               <td>Dec 1, 3</td>
               <td data-module="15"><a href="./#/module-15" target="_self">Final Preparation &amp; Course Wrap-up</a></td>
-              <td>Project Showcase: Fri, Dec 4, 2&ndash;3:15 PM, Makerspace<br><a href="./#/cmd-ansible" target="_self">ansible</a>, <a href="./#/module-15-all-commands" target="_self" style="white-space:nowrap;">+1 more &rarr;</a></td>
+              <td>Project Showcase: Fri, Dec 4, 2&ndash;3:15 PM, Makerspace<br><a href="./#/cmd-ansible" target="_self">ansible</a>, <a href="./#/module-15-all-commands" target="_self" style="white-space:nowrap;">+2 more &rarr;</a></td>
               <td></td>
               <td></td>
             </tr>
@@ -30659,6 +30659,7 @@ cd ~/app &amp;&amp; git pull
 <li><a href="./#/module-15-agenda-4" target="_self">Running a Playbook</a></li>
 <li><a href="./#/module-15-agenda-5" target="_self">Idempotency</a></li>
 <li><a href="./#/module-15-agenda-6" target="_self">Practice Lab</a></li>
+<li><a href="./#/module-15-agenda-7" target="_self">AI in the Terminal: ask.sh</a></li>
 </ol>
 </div>
 <div class="col" style="text-align:center;">
@@ -31019,6 +31020,221 @@ changed: [192.168.1.10]</div>
 </div>
 </div>
 </section>
+<section><h2 style="text-align:center;">Questions?</h2></section>
+<!-- Agenda item 7: AI in the Terminal (ask.sh). Spring 2027:
+     relocate this whole item into Module 11 (Automation Scripting)
+     when seeding the Spring deck; it sits here so it lands in the
+     last Fall 2026 class week. -->
+<section id="module-15-agenda-7"><h2 style="text-align:center;">AI in the Terminal: ask.sh</h2></section>
+
+<section data-background-color="#ffffff">
+<div class="cmd-table" style="width:100%;" data-through="cmd-ansible-playbook"></div>
+</section>
+
+<section data-background-color="#ffffff">
+<div class="twocol">
+<div class="col">
+<h4>One Request, Four Steps</h4>
+<ul>
+<li>English in, command out</li>
+<li>You confirm before it runs</li>
+<li>The model explains output</li>
+</ul>
+</div>
+<div class="col" style="text-align:center;">
+<svg viewBox="0 0 380 348" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:460px;display:block;margin:0 auto;"><defs><marker id="m15ask" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs>
+<rect x="40" y="16" width="300" height="60" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/><text x="190" y="52" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">&#9312; Ask in plain English</text>
+<g class="fragment fade-up"><line x1="190" y1="80" x2="190" y2="96" stroke="#999" stroke-width="2" marker-end="url(#m15ask)"/><rect x="40" y="100" width="300" height="60" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/><text x="190" y="136" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">&#9313; LLM proposes one command</text></g>
+<g class="fragment fade-up"><line x1="190" y1="164" x2="190" y2="180" stroke="#999" stroke-width="2" marker-end="url(#m15ask)"/><rect x="40" y="184" width="300" height="60" rx="10" fill="#3a1f0a" stroke="#FF671D" stroke-width="2"/><text x="190" y="220" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">&#9314; You confirm: y / N</text></g>
+<g class="fragment fade-up"><line x1="190" y1="248" x2="190" y2="264" stroke="#999" stroke-width="2" marker-end="url(#m15ask)"/><rect x="40" y="268" width="300" height="60" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/><text x="190" y="304" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">&#9315; Run, then explain output</text></g>
+</svg>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff">
+<div class="twocol">
+<div class="col">
+<h4>Why This Matters</h4>
+<ul>
+<li>Chatbots are 60 years old</li><li>2023: LLMs went local</li><li>Your VM can run one today</li>
+</ul>
+</div>
+<div class="col" style="text-align:center;">
+<svg viewBox="0 0 340 288" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:340px;display:block;margin:0 auto;"><rect x="1" y="1" width="338" height="286" rx="10" fill="#2a2a2a" stroke="#555" stroke-width="1.5"/><line x1="62" y1="14" x2="62" y2="254" stroke="#555" stroke-width="2"/>
+<circle cx="62" cy="38" r="6.5" fill="#2a2a2a" stroke="#777" stroke-width="1.5"/><text x="48" y="42" text-anchor="end" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">1966</text><text x="76" y="34" text-anchor="start" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#eee"><tspan x="76" y="34">ELIZA: the first chatbot</tspan><tspan x="76" y="48">(Weizenbaum, MIT)</tspan></text>
+<circle cx="62" cy="92" r="6.5" fill="#2a2a2a" stroke="#777" stroke-width="1.5"/><text x="48" y="96" text-anchor="end" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">2017</text><text x="76" y="88" text-anchor="start" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#eee"><tspan x="76" y="88">Transformer architecture:</tspan><tspan x="76" y="102">the basis of modern LLMs</tspan></text>
+<circle cx="62" cy="146" r="6.5" fill="#2a2a2a" stroke="#777" stroke-width="1.5"/><text x="48" y="150" text-anchor="end" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">2022</text><text x="76" y="142" text-anchor="start" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#eee"><tspan x="76" y="142">ChatGPT launches (Nov 30):</tspan><tspan x="76" y="156">LLMs go mainstream</tspan></text>
+<circle cx="62" cy="200" r="6.5" fill="#2a2a2a" stroke="#777" stroke-width="1.5"/><text x="48" y="204" text-anchor="end" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">2023</text><text x="76" y="196" text-anchor="start" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#eee"><tspan x="76" y="196">llama.cpp and Ollama: LLMs</tspan><tspan x="76" y="210">run locally on ordinary PCs</tspan></text>
+<circle cx="62" cy="254" r="6.5" fill="#9cdcfe" stroke="#9cdcfe" stroke-width="1.5"/><text x="48" y="258" text-anchor="end" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#9cdcfe" font-weight="bold">Today</text><text x="76" y="250" text-anchor="start" font-size="12" font-family="Segoe UI, Arial, sans-serif" fill="#eee"><tspan x="76" y="250">A 3B model on your VM turns</tspan><tspan x="76" y="264">English into shell commands</tspan></text>
+</svg>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff">
+<div class="twocol">
+<div class="col">
+<h4>What ask.sh Does</h4>
+<ul>
+<li>40 lines of bash</li>
+<li>Local model via Ollama</li>
+<li>Nothing leaves your VM</li>
+</ul>
+</div>
+<div class="col" style="text-align:center;">
+<svg viewBox="0 0 380 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:460px;display:block;margin:0 auto;"><defs><marker id="m15askc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs><rect x="40" y="16" width="300" height="60" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/><text x="190" y="52" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">./ask.sh free disk space</text><line x1="190" y1="80" x2="190" y2="104" stroke="#999" stroke-width="2" marker-end="url(#m15askc)"/><rect x="40" y="108" width="300" height="60" rx="10" fill="#3a1f0a" stroke="#FF671D" stroke-width="2"/><text x="190" y="144" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">ollama: local, port 11434</text><line x1="190" y1="172" x2="190" y2="196" stroke="#999" stroke-width="2" marker-end="url(#m15askc)"/><rect x="40" y="200" width="300" height="60" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/><text x="190" y="236" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">df -h proposed: you confirm</text></svg>
+</div>
+</div>
+</section>
+
+<section id="cmd-ollama" data-tag="ubuntu" data-background-color="#0a0a0a">
+<div class="twocol">
+<div class="col">
+<h4>Step 1: Install Ollama</h4>
+<ul>
+<li>Not installed by default</li>
+<li>One script, then pull model</li>
+<li>Model: ~2 GB download</li>
+</ul>
+</div>
+<div class="col">
+<div class="terminal"><span class="tk-prompt">$ </span><span class="tk-cmd">curl</span> <span class="tk-flag">-fsSL</span> https://ollama.com/install.sh | <span class="tk-cmd">sh</span>
+<span class="tk-prompt">$ </span><span class="tk-cmd">ollama</span> pull llama3.2:3b
+<span class="tk-prompt">$ </span><span class="tk-cmd">ollama</span> run llama3.2:3b <span class="tk-str">"say hi"</span></div>
+<p class="source-line">Docs: <a href="https://docs.ollama.com" target="_blank" rel="noopener">docs.ollama.com</a> &middot; <a href="https://github.com/ollama/ollama" target="_blank" rel="noopener">GitHub</a></p>
+</div>
+</div>
+</section>
+
+<section data-tag="ubuntu" data-background-color="#0a0a0a">
+<h4>Step 1: Install Ollama</h4>
+<div class="terminal terminal-slide"><span class="tk-prompt">$ </span><span class="tk-cmd">curl</span> <span class="tk-flag">-fsSL</span> https://ollama.com/install.sh | <span class="tk-cmd">sh</span>
+<span class="tk-comment"># official installer; needs sudo once</span>
+<span class="tk-prompt">$ </span><span class="tk-cmd">ollama</span> pull llama3.2:3b
+<span class="tk-comment"># downloads the model (~2 GB), one time</span>
+<span class="tk-prompt">$ </span><span class="tk-cmd">ollama</span> run llama3.2:3b <span class="tk-str">"say hi"</span>
+<span class="tk-comment"># chat once to confirm it works; /bye exits</span>
+<span class="tk-comment"># ollama list: models on disk</span>
+<span class="tk-comment"># ollama ps: models loaded in memory</span></div>
+</section>
+
+<section data-tag="ubuntu" data-background-color="#0a0a0a">
+<div class="twocol">
+<div class="col">
+<h4>Step 2: Get ask.sh</h4>
+<ul>
+<li>One file, 40 lines of bash</li>
+<li>Read it before running it</li>
+<li>Works on Ubuntu and Kali</li>
+</ul>
+</div>
+<div class="col">
+<div class="terminal"><span class="tk-prompt">$ </span><span class="tk-cmd">curl</span> <span class="tk-flag">-O</span> https://se4cps.github.io/lab/comp-175/ask.sh
+<span class="tk-prompt">$ </span><span class="tk-cmd">chmod</span> +x ask.sh
+<span class="tk-prompt">$ </span>./ask.sh what is my ip address</div>
+</div>
+</div>
+</section>
+
+<section data-tag="ubuntu" data-background-color="#0a0a0a">
+<h4>Step 2: Get ask.sh</h4>
+<div class="terminal terminal-slide"><span class="tk-prompt">$ </span><span class="tk-cmd">curl</span> <span class="tk-flag">-O</span> https://se4cps.github.io/lab/comp-175/ask.sh
+<span class="tk-comment"># -O: save under the file's own name</span>
+<span class="tk-prompt">$ </span><span class="tk-cmd">chmod</span> +x ask.sh
+<span class="tk-comment"># make it executable</span>
+<span class="tk-prompt">$ </span>./ask.sh what is my ip address
+<span class="tk-comment"># proposes ip addr show, then asks y/N</span></div>
+</section>
+
+<section data-tag="ubuntu" data-background-color="#0a0a0a">
+<h4>A Real Session</h4>
+<div class="terminal terminal-slide"><span class="tk-prompt">$ </span>./ask.sh how much disk space is free
+df -h
+<span class="tk-comment"># shows disk space in human-readable units</span>
+Run it? [y/N] y
+$ df -h
+Filesystem  Size  Used  Avail  Use%
+/dev/sdc   1007G   18G   938G    2%
+The filesystem has 938 gigabytes free of about
+one terabyte, so only 2 percent is in use.</div>
+</section>
+
+<section data-background-color="#ffffff">
+<div class="twocol">
+<div class="col">
+<h4>Use Case: Forgotten Flags</h4>
+<ul>
+<li>Goal: files changed today</li>
+<li>Flag syntax slips the mind</li>
+<li>Ask in English instead</li>
+</ul>
+</div>
+<div class="col" style="text-align:center;">
+<svg viewBox="0 0 380 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:460px;display:block;margin:0 auto;"><defs><marker id="m15uc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs><rect x="40" y="16" width="300" height="60" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/><text x="190" y="52" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">Which find flags was it?</text><line x1="190" y1="80" x2="190" y2="104" stroke="#999" stroke-width="2" marker-end="url(#m15uc1)"/><rect x="40" y="108" width="300" height="60" rx="10" fill="#3a1f0a" stroke="#FF671D" stroke-width="2"/><text x="190" y="144" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">./ask.sh files changed today</text><line x1="190" y1="172" x2="190" y2="196" stroke="#999" stroke-width="2" marker-end="url(#m15uc1)"/><rect x="40" y="200" width="300" height="60" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/><text x="190" y="236" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">find . -mtime 0 (confirmed)</text></svg>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff">
+<div class="twocol">
+<div class="col">
+<h4>Use Case: Reading Output</h4>
+<ul>
+<li>df -h prints 6 columns</li>
+<li>Beginners stall on output</li>
+<li>Model explains in a line</li>
+</ul>
+</div>
+<div class="col" style="text-align:center;">
+<svg viewBox="0 0 380 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:460px;display:block;margin:0 auto;"><defs><marker id="m15uc2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs><rect x="40" y="16" width="300" height="60" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/><text x="190" y="52" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">df -h: six cryptic columns</text><line x1="190" y1="80" x2="190" y2="104" stroke="#999" stroke-width="2" marker-end="url(#m15uc2)"/><rect x="40" y="108" width="300" height="60" rx="10" fill="#3a1f0a" stroke="#FF671D" stroke-width="2"/><text x="190" y="144" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">ask.sh interprets the output</text><line x1="190" y1="172" x2="190" y2="196" stroke="#999" stroke-width="2" marker-end="url(#m15uc2)"/><rect x="40" y="200" width="300" height="60" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/><text x="190" y="236" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">938G free, only 2% in use</text></svg>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff">
+<div class="twocol">
+<div class="col">
+<h4>Why Confirm Every Command</h4>
+<ul>
+<li>Models can be wrong</li>
+<li>The y/N gate is the control</li>
+<li>Danger list is incomplete</li>
+</ul>
+</div>
+<div class="col" style="text-align:center;">
+<svg viewBox="0 0 380 352" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:460px;display:block;margin:0 auto;"><defs><marker id="m15safe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs>
+<rect x="40" y="16" width="300" height="60" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/><text x="190" y="52" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">LLM proposes a command</text>
+<line x1="190" y1="80" x2="190" y2="96" stroke="#999" stroke-width="2" marker-end="url(#m15safe)"/>
+<rect x="40" y="100" width="300" height="60" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/><text x="190" y="136" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">warns on rm, dd, mkfs ...</text>
+<line x1="190" y1="164" x2="190" y2="180" stroke="#999" stroke-width="2" marker-end="url(#m15safe)"/>
+<rect x="40" y="184" width="300" height="60" rx="10" fill="#3a1f0a" stroke="#FF671D" stroke-width="2"/><text x="190" y="220" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">Run it? [y/N]</text>
+<line x1="150" y1="248" x2="110" y2="264" stroke="#999" stroke-width="2" marker-end="url(#m15safe)"/>
+<line x1="230" y1="248" x2="270" y2="264" stroke="#999" stroke-width="2" marker-end="url(#m15safe)"/>
+<rect x="20" y="268" width="165" height="54" rx="10" fill="#1e1e1e" stroke="#2e8b57" stroke-width="2"/><text x="102" y="300" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">y: run it</text>
+<rect x="195" y="268" width="165" height="54" rx="10" fill="#1e1e1e" stroke="#c0504d" stroke-width="2"/><text x="277" y="300" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#fff">N: nothing runs</text>
+</svg>
+</div>
+</div>
+<p class="fragment note-below">&#9888;&#65039; An LLM can propose a <span class="highlight">destructive</span> command with full confidence: read every command before you type y.</p>
+</section>
+
+<section data-background-color="#ffffff">
+<div class="twocol">
+<div class="col">
+<h4>Check: Where Does It Run?</h4>
+<p style="font-size:1.3rem;line-height:1.4;text-align:left;">ask.sh sends your request to llama3.2:3b. Which machine answers: a cloud API or your own VM, and how could you prove it?</p>
+</div>
+<div class="col">
+<div class="fragment" style="background:#2a2a2a;color:#eee;border:2px solid #9cdcfe;border-radius:10px;padding:1rem 1.2rem;font-size:1.2rem;line-height:1.4;text-align:left;">Your own VM: ollama serves the model on localhost:11434, so ask.sh still works with the network cable unplugged.</div>
+</div>
+</div>
+</section>
+
+<section data-background-color="#ffffff">
+<div class="cmd-table" style="width:100%;" data-through="cmd-ollama"></div>
+</section>
+
 <section><h2 style="text-align:center;">Questions?</h2></section>
             </section>
 
@@ -36313,6 +36529,7 @@ ssh webapp-vm "journalctl -u persona-app -f"</div>
         { id: 'cmd-docker-images', module: 13, cmd: 'docker images', example: 'sudo docker images', purpose: 'List images stored on this host' },
         { id: 'cmd-ansible', module: 15, cmd: 'ansible', example: 'ansible all -i inventory.ini -m ping', purpose: 'Define hosts and their desired state' },
         { id: 'cmd-ansible-playbook', module: 15, cmd: 'ansible-playbook', example: 'ansible-playbook -i inventory.ini playbook.yml', purpose: 'Apply a playbook\'s tasks to real hosts' },
+        { id: 'cmd-ollama', module: 15, cmd: 'ollama', example: 'ollama run llama3.2:3b "say hi"', purpose: 'Run a local LLM from the terminal' },
       ];
 
       function cmdTableHTML(throughId) {
