@@ -55,6 +55,18 @@
     .tk-warn { color: #ffd555; }
 
     .ask-note { font-size: 1.1rem; opacity: 0.8; margin-top: 0.8rem; }
+
+    /* Chat-style diagram: a student and the AI taking turns, revealed
+       click by click. */
+    .chat { display: flex; flex-direction: column; gap: 14px; max-width: 540px; margin: 0 auto; }
+    .chat-row { display: flex; align-items: center; gap: 12px; text-align: left; }
+    .chat-emoji { font-size: 2.3rem; flex-shrink: 0; }
+    .chat-bubble {
+      background: #f1f1f1; border: 2px solid #ccc; border-radius: 14px;
+      padding: 10px 16px; font-size: 1.1rem; line-height: 1.35; color: #222;
+    }
+    .chat-bubble.ai { background: #eaf3fb; border-color: #9cc3e0; }
+    .chat-bubble.gate { background: #fff3e8; border-color: #FF671D; font-weight: bold; }
     /* One-line bullets that must not wrap (sized to the longest line at
        full slide width). */
     .one-liners li { font-size: 1.02rem; white-space: nowrap; }
@@ -82,7 +94,7 @@
     alt="University of the Pacific seal">
 
   <div class="quick-links" style="position: fixed; bottom: 10px; left: 10px; display: flex; gap: 8px; z-index: 30;">
-    <span class="footer-link">Updated: 2026-12-01 10:29 PT</span>
+    <span class="footer-link">Updated: 2026-12-01 10:34 PT</span>
   </div>
 
   <div class="reveal">
@@ -127,85 +139,60 @@
               <li>The whole tool is 40 lines: students read all of it</li>
             </ul>
           </div>
-          <div class="col" style="text-align:center;">
-            <svg viewBox="0 0 380 342" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:440px;display:block;margin:0 auto;" role="img">
-              <defs><marker id="tilarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs>
-              <rect x="1" y="1" width="378" height="340" rx="10" fill="#2a2a2a" stroke="#555" stroke-width="1.5"/>
-              <rect x="40" y="24" width="300" height="54" rx="8" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
-              <text x="190" y="56" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Student asks in plain English</text>
-              <line x1="190" y1="82" x2="190" y2="100" stroke="#999" stroke-width="2" marker-end="url(#tilarrow)"/>
-              <rect x="40" y="104" width="300" height="54" rx="8" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
-              <text x="190" y="136" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial, sans-serif" fill="#eee">AI suggests one command</text>
-              <line x1="190" y1="162" x2="190" y2="180" stroke="#999" stroke-width="2" marker-end="url(#tilarrow)"/>
-              <rect x="40" y="184" width="300" height="54" rx="8" fill="#3a1f0a" stroke="#FF671D" stroke-width="2"/>
-              <text x="190" y="216" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial, sans-serif" fill="#fff" font-weight="bold">Student approves: y / N</text>
-              <line x1="190" y1="242" x2="190" y2="260" stroke="#999" stroke-width="2" marker-end="url(#tilarrow)"/>
-              <rect x="40" y="264" width="300" height="54" rx="8" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
-              <text x="190" y="296" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Runs it, explains the result</text>
-            </svg>
+          <div class="col">
+            <div class="chat">
+              <div class="chat-row"><span class="chat-emoji">&#129489;&#8205;&#127891;</span><div class="chat-bubble">How much disk space is free?</div></div>
+              <div class="chat-row fragment fade-up"><span class="chat-emoji">&#129302;</span><div class="chat-bubble ai">Try df -h: it lists each disk and its free space.</div></div>
+              <div class="chat-row fragment fade-up"><span class="chat-emoji">&#129489;&#8205;&#127891;</span><div class="chat-bubble gate">Looks safe. y</div></div>
+              <div class="chat-row fragment fade-up"><span class="chat-emoji">&#129302;</span><div class="chat-bubble ai">Done. You have plenty of room: 18 GB free.</div></div>
+            </div>
           </div>
         </div>
       </section>
 
       <section>
-        <h4>ask.sh in the Working Process</h4>
-        <svg viewBox="0 0 1240 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:1180px;display:block;margin:0.6rem auto 0;" role="img">
-          <defs><marker id="wparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>
-          <rect x="1" y="1" width="1238" height="518" rx="12" fill="#2a2a2a" stroke="#555" stroke-width="1.5"/>
-          <text x="40" y="66" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">Before: where beginners stall</text>
-          <rect x="40" y="88" width="340" height="80" rx="10" fill="#1e1e1e" stroke="#666" stroke-width="2"/>
-          <text x="210" y="135" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#999">Memorize exact wording</text>
-          <line x1="386" y1="128" x2="444" y2="128" stroke="#666" stroke-width="2" marker-end="url(#wparrow)"/>
-          <rect x="450" y="88" width="340" height="80" rx="10" fill="#1e1e1e" stroke="#666" stroke-width="2"/>
-          <text x="620" y="135" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#999">Search and skim manuals</text>
-          <line x1="796" y1="128" x2="854" y2="128" stroke="#666" stroke-width="2" marker-end="url(#wparrow)"/>
-          <rect x="860" y="88" width="340" height="80" rx="10" fill="#1e1e1e" stroke="#666" stroke-width="2"/>
-          <text x="1030" y="135" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#999">Retype, hope it is right</text>
-          <text x="40" y="250" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#eee">With ask.sh in the loop:</text>
-          <rect x="30" y="272" width="270" height="90" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
-          <text x="165" y="310" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Ask the task</text>
-          <text x="165" y="338" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">in plain English</text>
-          <line x1="306" y1="317" x2="328" y2="317" stroke="#888" stroke-width="2" marker-end="url(#wparrow)"/>
-          <rect x="334" y="272" width="270" height="90" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
-          <text x="469" y="310" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#eee">One suggestion</text>
-          <text x="469" y="338" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">with an explanation</text>
-          <line x1="610" y1="317" x2="632" y2="317" stroke="#888" stroke-width="2" marker-end="url(#wparrow)"/>
-          <rect x="638" y="272" width="270" height="90" rx="10" fill="#3a1f0a" stroke="#FF671D" stroke-width="2.5"/>
-          <text x="773" y="310" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#fff" font-weight="bold">Student judges: y / N</text>
-          <text x="773" y="338" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#f0c9a8">reads it before it runs</text>
-          <line x1="914" y1="317" x2="936" y2="317" stroke="#888" stroke-width="2" marker-end="url(#wparrow)"/>
-          <rect x="942" y="272" width="270" height="90" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
-          <text x="1077" y="310" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Runs; the result is</text>
-          <text x="1077" y="338" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">explained back in English</text>
-          <rect x="320" y="420" width="600" height="62" rx="10" fill="#3a1f0a" stroke="#FF671D" stroke-width="2"/>
-          <text x="620" y="458" text-anchor="middle" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#fff" font-weight="bold">The judgment stays with the student</text>
+        <h4>The Human Stays in the Loop</h4>
+        <svg viewBox="0 0 1240 500" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:1120px;display:block;margin:0.6rem auto 0;" role="img">
+          <defs><marker id="lparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker>
+          <marker id="lparrowo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FF671D"/></marker></defs>
+          <text x="230" y="285" text-anchor="middle" font-size="76" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">&#129489;&#8205;&#127891;</text>
+          <text x="230" y="345" text-anchor="middle" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#222" font-weight="bold">Student</text>
+          <text x="1010" y="285" text-anchor="middle" font-size="76" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">&#129302;</text>
+          <text x="1010" y="345" text-anchor="middle" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#222" font-weight="bold">AI, on the laptop</text>
+          <path d="M 320 210 Q 620 100 920 210" fill="none" stroke="#888" stroke-width="2.5" marker-end="url(#lparrow)"/>
+          <text x="620" y="125" text-anchor="middle" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#333">&#9312; asks in plain English</text>
+          <g class="fragment fade-up">
+            <path d="M 920 245 Q 620 180 320 245" fill="none" stroke="#888" stroke-width="2.5" marker-end="url(#lparrow)"/>
+            <text x="620" y="238" text-anchor="middle" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#333">&#9313; suggests one command, explained</text>
+          </g>
+          <g class="fragment fade-up">
+            <path d="M 320 300 Q 620 390 920 300" fill="none" stroke="#FF671D" stroke-width="3.5" marker-end="url(#lparrowo)"/>
+            <text x="620" y="330" text-anchor="middle" font-size="24" font-family="Segoe UI, Arial, sans-serif" fill="#FF671D" font-weight="bold">&#9314; approves: y / N</text>
+          </g>
+          <g class="fragment fade-up">
+            <path d="M 920 340 Q 620 455 320 340" fill="none" stroke="#888" stroke-width="2.5" marker-end="url(#lparrow)"/>
+            <text x="620" y="448" text-anchor="middle" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#333">&#9315; runs it, explains the result in English</text>
+          </g>
         </svg>
+        <p class="ask-note">Nothing runs without step &#9314;.</p>
       </section>
 
       <section>
         <h4>Everything Stays on the Student's Computer</h4>
-        <svg viewBox="0 0 1240 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:1180px;display:block;margin:0.6rem auto 0;" role="img">
-          <defs><marker id="lcarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>
-          <rect x="1" y="1" width="1238" height="518" rx="12" fill="#2a2a2a" stroke="#555" stroke-width="1.5"/>
-          <rect x="120" y="60" width="1000" height="330" rx="12" fill="#1a1a1a" stroke="#9cdcfe" stroke-width="2.5" stroke-dasharray="10 6"/>
-          <text x="150" y="104" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#9cdcfe" font-weight="bold">The student's own course computer</text>
-          <rect x="150" y="190" width="215" height="100" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
-          <text x="257" y="230" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Terminal</text>
-          <text x="257" y="262" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">where students type</text>
-          <line x1="371" y1="240" x2="393" y2="240" stroke="#888" stroke-width="2" marker-end="url(#lcarrow)"/>
-          <rect x="399" y="190" width="215" height="100" rx="10" fill="#3a1f0a" stroke="#FF671D" stroke-width="2.5"/>
-          <text x="506" y="230" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#fff" font-weight="bold">ask.sh</text>
-          <text x="506" y="262" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#f0c9a8">40 lines, readable</text>
-          <line x1="620" y1="240" x2="642" y2="240" stroke="#888" stroke-width="2" marker-end="url(#lcarrow)"/>
-          <text x="731" y="178" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">talks only inside the machine</text>
-          <rect x="648" y="190" width="215" height="100" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
-          <text x="755" y="230" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Local AI engine</text>
-          <text x="755" y="262" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">Ollama, free software</text>
-          <line x1="869" y1="240" x2="891" y2="240" stroke="#888" stroke-width="2" marker-end="url(#lcarrow)"/>
-          <rect x="897" y="190" width="215" height="100" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
-          <text x="1004" y="230" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Small AI model</text>
-          <text x="1004" y="262" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">about 2 GB, works offline</text>
-          <text x="620" y="458" text-anchor="middle" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#2e8b57" font-weight="bold">No request leaves the machine: it works with the internet unplugged</text>
+        <svg viewBox="0 0 1240 500" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:1120px;display:block;margin:0.6rem auto 0;" role="img">
+          <rect x="220" y="60" width="700" height="330" rx="18" fill="#fafafa" stroke="#555" stroke-width="3"/>
+          <text x="570" y="110" text-anchor="middle" font-size="24" font-family="Segoe UI, Arial, sans-serif" fill="#222" font-weight="bold">&#128187; The student's computer</text>
+          <text x="420" y="270" text-anchor="middle" font-size="76" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">&#129489;&#8205;&#127891;</text>
+          <text x="570" y="255" text-anchor="middle" font-size="44" font-family="Segoe UI, Arial, sans-serif" fill="#888">&#8644;</text>
+          <text x="720" y="270" text-anchor="middle" font-size="76" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">&#129302;</text>
+          <text x="570" y="350" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#555">the whole conversation happens in here</text>
+          <g class="fragment fade-up">
+            <line x1="928" y1="225" x2="1030" y2="225" stroke="#999" stroke-width="2.5" stroke-dasharray="8 6"/>
+            <text x="1100" y="245" text-anchor="middle" font-size="56" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">&#127760;</text>
+            <text x="1032" y="234" text-anchor="middle" font-size="30" font-family="Segoe UI, Arial, sans-serif" fill="#c0392b" font-weight="bold">&#10006;</text>
+            <text x="1100" y="310" text-anchor="middle" font-size="18" font-family="Segoe UI, Arial, sans-serif" fill="#c0392b">internet: not needed</text>
+          </g>
+          <text x="620" y="455" text-anchor="middle" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#2e8b57" font-weight="bold">It works with the internet unplugged</text>
         </svg>
       </section>
 
