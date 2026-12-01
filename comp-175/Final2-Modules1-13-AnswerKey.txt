@@ -1,0 +1,74 @@
+COMP-175: Mock Final Exam 2 -- Modules 1-13
+INSTRUCTOR ANSWER KEY
+
+Matches: Final2-Modules1-13.docx (questions), 5 points each, 100 total.
+
+================================================================
+PART 1: MULTIPLE CHOICE ANSWERS
+================================================================
+
+1.  B          10. A
+2.  C          11. D
+3.  A          12. C
+4.  D          13. A
+5.  A          14. B
+6.  B          15. D
+7.  C          16. A
+8.  D          17. C
+9.  B          18. B
+
+Notes per question:
+  1. (B) Type 1 = bare metal (ESXi, Xen); Type 2 = hosted app (VirtualBox).
+  2. (C) chown user:group changes ownership, never the permission bits.
+  3. (A) First character is the file type: d = directory.
+  4. (D) df = disk free per mounted filesystem; -h = human-readable units.
+  5. (A) setgid on a directory = group inheritance for new files.
+  6. (B) gpasswd -a = add a user to a group (-d removes).
+  7. (C) Default is SIGTERM (catchable, clean exit); -9 is SIGKILL.
+  8. (D) status = active/inactive, enabled/disabled, PID, last log lines.
+  9. (B) -t TCP, -l listening, -n numeric ports, -p owning process.
+  10. (A) hosts: files dns -- the local file wins before any DNS query.
+  11. (D) Identity binding (name <-> key), signed by a trusted CA.
+  12. (C) -f = follow: live view of appended lines.
+  13. (A) -u filters to one unit; --since today bounds the time range.
+  14. (B) Local/UTC time, timezone, and 'NTP service: active'.
+  15. (D) */10 in the minute field = every 10 minutes.
+  16. (A) Default-deny posture: only explicitly allowed ports get in.
+  17. (C) -L lists live rules; -v adds the pkts/bytes counters.
+  18. (B) -p HOST:CONTAINER -- host 8080 forwards into the app's port 80.
+
+================================================================
+PART 2: DIAGRAM QUESTION (19) -- GRADING GUIDE
+================================================================
+
+Full credit needs:
+- The /etc/hosts check shown happening before any DNS query leaves
+  the laptop
+- The DNS resolver shown returning the site's IP address
+- The TCP connection to the web server labeled with port 443
+- The TLS certificate shown presented by the server, with the CA
+  labeled as the party vouching for it
+- The expired-certificate failure labeled at the TLS step (the
+  lookup and TCP connect still succeed; the certificate check fails)
+
+Partial credit for a correct DNS-then-connect flow that omits the
+/etc/hosts check or the CA. No credit if the diagram shows DNS
+happening after the connection, or no TLS step at all.
+
+================================================================
+PART 3: WRITTEN RECOMMENDATION (20) -- GRADING GUIDE
+================================================================
+
+Full credit expects:
+- A narrow sudoers entry (via visudo) granting exactly the needed
+  commands, e.g. systemctl restart <service>, and nothing broader --
+  not full root, not a shared root password
+- The right commands named: systemctl restart / systemctl status for
+  the service, journalctl -u <service> (or the service's log file)
+  for reading logs; sudo -l to confirm what was granted
+- An auditability answer: sudo logs each invocation (auth log /
+  journal), so the department can later verify what the worker ran
+
+Partial credit for a workable sudoers scoping that never says how
+the department would audit it. No credit for giving the worker the
+root password or unrestricted sudo "for convenience."
