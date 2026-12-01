@@ -7,16 +7,39 @@
 MODEL="llama3.2:3b"
 REQUEST="$*"
 
-# Find ollama even on a tarball (no-sudo) install, and start the server
-# if it is not already running.
+if [ -z "$REQUEST" ]; then
+  echo "usage: ./ask.sh <your request, in plain English>"
+  echo "example: ./ask.sh how much disk space is free"
+  exit 1
+fi
+
+# Find ollama even on a tarball (no-sudo) install.
 if ! command -v ollama > /dev/null && [ -x "$HOME/ollama-demo/bin/ollama" ]; then
   export PATH="$HOME/ollama-demo/bin:$PATH"
   export OLLAMA_MODELS="$HOME/ollama-demo/models"
 fi
-if ! curl -s --max-time 2 http://localhost:11434/ > /dev/null; then
+if ! command -v ollama > /dev/null; then
+  echo "error: ollama is not installed. Install it first:"
+  echo "  curl -fsSL https://ollama.com/install.sh | sh"
+  exit 1
+fi
+
+# Start the server if it is not already answering, then WAIT until it
+# responds: a fixed sleep is not enough on a slow first start.
+up() { curl -s --max-time 2 http://127.0.0.1:11434/ > /dev/null; }
+if ! up; then
   echo "(starting ollama server...)"
   nohup ollama serve > /dev/null 2>&1 &
-  sleep 3
+  for _ in $(seq 1 15); do
+    sleep 1
+    up && break
+  done
+fi
+if ! up; then
+  echo "error: cannot reach the ollama server on 127.0.0.1:11434."
+  echo "On WSL this is usually stuck network state. Close this terminal,"
+  echo "run  wsl --shutdown  from Windows, reopen Ubuntu, and try again."
+  exit 1
 fi
 
 CONTEXT='You translate a plain-English request into exactly one safe,
@@ -43,6 +66,12 @@ mkdir notes
 ANSWER=$(ollama run "$MODEL" "$CONTEXT
 
 Request: $REQUEST" < /dev/null | sed 's/```//g' | sed '/^$/d')
+
+if [ -z "$ANSWER" ]; then
+  echo "error: the model gave no answer. Is it pulled? Try:"
+  echo "  ollama pull $MODEL"
+  exit 1
+fi
 
 echo ""
 echo "$ANSWER"
