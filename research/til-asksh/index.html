@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ask.sh: AI in the Terminal</title>
+
+  <!-- Favicon -->
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/9850/9850812.png" type="image/png">
+
+  <!-- Reveal.js from CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/theme/black.min.css" id="theme">
+
+  <!-- Shared chrome (seal, quick-links footer, highlight color, slides width) -->
+  <link rel="stylesheet" href="../../assets/deck-chrome.css">
+
+  <style>
+    body { margin: 0; }
+    section { font-size: 24pt; }
+    li { font-size: 19pt; line-height: 1.55; }
+    h3 { font-size: 1.9rem; }
+    h4 { text-transform: none; }
+
+    .twocol {
+      display: flex;
+      gap: 36px;
+      align-items: center;
+      text-align: left;
+    }
+    .twocol .col { flex: 1; min-width: 0; }
+
+    .terminal {
+      background: #0d0d0d;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      text-align: left;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1.15rem;
+      line-height: 1.5;
+      color: #d4d4d4;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .terminal-slide {
+      font-size: 1.25rem;
+      max-width: 1100px;
+      margin: 1rem auto 0;
+    }
+    .tk-prompt { color: #60db60; font-weight: bold; }
+    .tk-cmd { color: #9cdcfe; font-weight: bold; }
+    .tk-comment { color: #6a9955; font-style: italic; }
+    .tk-warn { color: #ffd555; }
+
+    .ask-note { font-size: 1.1rem; opacity: 0.8; margin-top: 0.8rem; }
+  </style>
+</head>
+
+<body>
+  <img class="seal" src="https://upload.wikimedia.org/wikipedia/en/b/bb/University_of_the_Pacific_seal.svg"
+    alt="University of the Pacific seal">
+
+  <div class="quick-links" style="position: fixed; bottom: 10px; left: 10px; display: flex; gap: 8px; z-index: 30;">
+    <span class="footer-link">Updated: 2026-12-01 10:12 PT</span>
+  </div>
+
+  <div class="reveal">
+    <div class="slides">
+
+      <section>
+        <h3>ask.sh: AI in the Terminal</h3>
+        <p style="font-size:1.4rem; margin-top:1.2rem;">A 40-line bash script that answers plain English<br>with one Linux command, behind a y/N gate</p>
+        <p style="font-size:1.1rem; opacity:0.8; margin-top:1.6rem;">TIL Fall Wrap-up &middot; COMP-175 System Admin &amp; Security &middot; December 1, 2026</p>
+      </section>
+
+      <section>
+        <div class="twocol">
+          <div class="col">
+            <h4>The Change, and the Aim</h4>
+            <ul>
+              <li>Students stall twice at the CLI: recalling flags, reading cryptic output</li>
+              <li>ask.sh removes both stalls; the y/N gate keeps the student responsible</li>
+              <li>Model runs locally on their VM: nothing leaves the machine</li>
+              <li>Small enough that students read the entire source</li>
+            </ul>
+          </div>
+          <div class="col" style="text-align:center;">
+            <svg viewBox="0 0 380 342" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:440px;display:block;margin:0 auto;" role="img">
+              <defs><marker id="tilarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs>
+              <rect x="1" y="1" width="378" height="340" rx="10" fill="#2a2a2a" stroke="#555" stroke-width="1.5"/>
+              <rect x="40" y="24" width="300" height="54" rx="8" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
+              <text x="190" y="56" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial, sans-serif" fill="#eee">You ask in plain English</text>
+              <line x1="190" y1="82" x2="190" y2="100" stroke="#999" stroke-width="2" marker-end="url(#tilarrow)"/>
+              <rect x="40" y="104" width="300" height="54" rx="8" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
+              <text x="190" y="136" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Local LLM proposes one command</text>
+              <line x1="190" y1="162" x2="190" y2="180" stroke="#999" stroke-width="2" marker-end="url(#tilarrow)"/>
+              <rect x="40" y="184" width="300" height="54" rx="8" fill="#3a1f0a" stroke="#FF671D" stroke-width="2"/>
+              <text x="190" y="216" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial, sans-serif" fill="#fff" font-weight="bold">You confirm: y / N</text>
+              <line x1="190" y1="242" x2="190" y2="260" stroke="#999" stroke-width="2" marker-end="url(#tilarrow)"/>
+              <rect x="40" y="264" width="300" height="54" rx="8" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
+              <text x="190" y="296" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Runs it, explains the output</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h4>ask.sh in the Working Process</h4>
+        <svg viewBox="0 0 1240 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:1180px;display:block;margin:0.6rem auto 0;" role="img">
+          <defs><marker id="wparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>
+          <rect x="1" y="1" width="1238" height="518" rx="12" fill="#2a2a2a" stroke="#555" stroke-width="1.5"/>
+          <text x="40" y="66" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">Before: the stall points</text>
+          <rect x="40" y="88" width="340" height="80" rx="10" fill="#1e1e1e" stroke="#666" stroke-width="2"/>
+          <text x="210" y="135" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#999">Recall the exact flags</text>
+          <line x1="386" y1="128" x2="444" y2="128" stroke="#666" stroke-width="2" marker-end="url(#wparrow)"/>
+          <rect x="450" y="88" width="340" height="80" rx="10" fill="#1e1e1e" stroke="#666" stroke-width="2"/>
+          <text x="620" y="135" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#999">Search and skim docs</text>
+          <line x1="796" y1="128" x2="854" y2="128" stroke="#666" stroke-width="2" marker-end="url(#wparrow)"/>
+          <rect x="860" y="88" width="340" height="80" rx="10" fill="#1e1e1e" stroke="#666" stroke-width="2"/>
+          <text x="1030" y="135" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#999">Retype, hope it is right</text>
+          <text x="40" y="250" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#eee">With ask.sh in the loop:</text>
+          <rect x="30" y="272" width="270" height="90" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
+          <text x="165" y="310" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Ask the task</text>
+          <text x="165" y="338" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">in plain English</text>
+          <line x1="306" y1="317" x2="328" y2="317" stroke="#888" stroke-width="2" marker-end="url(#wparrow)"/>
+          <rect x="334" y="272" width="270" height="90" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
+          <text x="469" y="310" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#eee">One command</text>
+          <text x="469" y="338" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">proposed, explained</text>
+          <line x1="610" y1="317" x2="632" y2="317" stroke="#888" stroke-width="2" marker-end="url(#wparrow)"/>
+          <rect x="638" y="272" width="270" height="90" rx="10" fill="#3a1f0a" stroke="#FF671D" stroke-width="2.5"/>
+          <text x="773" y="310" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#fff" font-weight="bold">You judge: y / N</text>
+          <text x="773" y="338" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#f0c9a8">read it before it runs</text>
+          <line x1="914" y1="317" x2="936" y2="317" stroke="#888" stroke-width="2" marker-end="url(#wparrow)"/>
+          <rect x="942" y="272" width="270" height="90" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
+          <text x="1077" y="310" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Runs on the VM</text>
+          <text x="1077" y="338" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">output explained back</text>
+          <rect x="320" y="420" width="600" height="62" rx="10" fill="#3a1f0a" stroke="#FF671D" stroke-width="2"/>
+          <text x="620" y="458" text-anchor="middle" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#fff" font-weight="bold">The judgment stays with the student</text>
+        </svg>
+      </section>
+
+      <section>
+        <h4>Technology: Everything Runs Locally</h4>
+        <svg viewBox="0 0 1240 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:1180px;display:block;margin:0.6rem auto 0;" role="img">
+          <defs><marker id="lcarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>
+          <rect x="1" y="1" width="1238" height="518" rx="12" fill="#2a2a2a" stroke="#555" stroke-width="1.5"/>
+          <rect x="120" y="60" width="1000" height="330" rx="12" fill="#1a1a1a" stroke="#9cdcfe" stroke-width="2.5" stroke-dasharray="10 6"/>
+          <text x="150" y="104" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#9cdcfe" font-weight="bold">The student's own Ubuntu VM</text>
+          <rect x="150" y="190" width="215" height="100" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
+          <text x="257" y="230" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Terminal</text>
+          <text x="257" y="262" text-anchor="middle" font-size="16" font-family="Consolas, monospace" fill="#9cdcfe">./ask.sh ...</text>
+          <line x1="371" y1="240" x2="393" y2="240" stroke="#888" stroke-width="2" marker-end="url(#lcarrow)"/>
+          <rect x="399" y="190" width="215" height="100" rx="10" fill="#3a1f0a" stroke="#FF671D" stroke-width="2.5"/>
+          <text x="506" y="230" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#fff" font-weight="bold">ask.sh</text>
+          <text x="506" y="262" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#f0c9a8">40 lines of bash</text>
+          <line x1="620" y1="240" x2="642" y2="240" stroke="#888" stroke-width="2" marker-end="url(#lcarrow)"/>
+          <text x="731" y="178" text-anchor="middle" font-size="16" font-family="Consolas, monospace" fill="#aaa">HTTP on 127.0.0.1</text>
+          <rect x="648" y="190" width="215" height="100" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
+          <text x="755" y="230" text-anchor="middle" font-size="20" font-family="Segoe UI, Arial, sans-serif" fill="#eee">Ollama server</text>
+          <text x="755" y="262" text-anchor="middle" font-size="16" font-family="Consolas, monospace" fill="#9cdcfe">localhost:11434</text>
+          <line x1="869" y1="240" x2="891" y2="240" stroke="#888" stroke-width="2" marker-end="url(#lcarrow)"/>
+          <rect x="897" y="190" width="215" height="100" rx="10" fill="#1e1e1e" stroke="#777" stroke-width="2"/>
+          <text x="1004" y="230" text-anchor="middle" font-size="20" font-family="Consolas, monospace" fill="#eee">llama3.2:3b</text>
+          <text x="1004" y="262" text-anchor="middle" font-size="16" font-family="Segoe UI, Arial, sans-serif" fill="#aaa">about 2 GB, offline</text>
+          <text x="620" y="458" text-anchor="middle" font-size="22" font-family="Segoe UI, Arial, sans-serif" fill="#2e8b57" font-weight="bold">No request leaves the machine: it works with the network cable unplugged</text>
+        </svg>
+      </section>
+
+      <section>
+        <div class="twocol">
+          <div class="col">
+            <h4>Implementation: This Fall</h4>
+            <ul>
+              <li>A 16-slide unit, live today in Module 15 (last class week)</li>
+              <li>Setup is three commands: install Ollama, pull llama3.2:3b, curl the script</li>
+              <li>Script published on the public course site</li>
+              <li>Safety slide: why the confirm gate exists</li>
+            </ul>
+          </div>
+          <div class="col">
+            <div class="terminal">$ curl -fsSL https://ollama.com/install.sh | sh
+$ ollama pull llama3.2:3b
+$ curl -O https://se4cps.github.io/lab/comp-175/ask.sh
+$ chmod +x ask.sh
+$ ./ask.sh what is my ip address</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h4>A Real Session (this morning, abbreviated)</h4>
+        <div class="terminal terminal-slide"><span class="tk-prompt">$ </span><span class="tk-cmd">./ask.sh</span> what is my ip address
+
+<span class="tk-cmd">ip addr show</span>
+<span class="tk-comment"># displays information about your network interface, including your IP address.</span>
+
+Run it? [y/N] <span class="tk-warn">y</span>
+
+<span class="tk-prompt">$ </span><span class="tk-cmd">ip addr show</span>
+1: lo: &lt;LOOPBACK,UP,LOWER_UP&gt; ...
+    inet 127.0.0.1/8 scope host lo
+4: eth2: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; ...
+    inet 10.10.206.58/23 brd 10.10.207.255 scope global eth2
+
+This command shows the network interfaces (like your computer's internet
+connection) on your computer. It lists four interfaces: one "loopback" for
+testing things on your own computer, and three Ethernet connections.</div>
+      </section>
+
+      <section>
+        <div class="twocol">
+          <div class="col">
+            <div style="display:flex; align-items:center; justify-content:flex-start; gap:12px;">
+              <span style="background:#fff; padding:8px 12px; border-radius:8px; display:inline-flex;"><img src="https://www.naceweb.org/_assets/images/layout/reskin/NACE-Logo-R-OneColor-Teal-RGB.png" alt="NACE logo" style="height:40px; width:auto;"></span>
+              <h4 style="margin:0;">NACE Career Readiness</h4>
+            </div>
+            <ul style="margin-top:0.9rem;">
+              <li><strong>Technology</strong>: students leverage a local LLM ethically and efficiently, and keep every request on their own VM</li>
+              <li><strong>Critical Thinking</strong>: each proposed command must be read, judged in context, and approved or rejected: the y/N gate, and Spring's spot-the-mistake question, grade exactly this</li>
+            </ul>
+          </div>
+          <div class="col">
+            <div style="background:#2a2a2a; border:2px solid #555; border-radius:10px; padding:0.8rem 1rem; font-size:1.05rem; line-height:1.4; text-align:left; margin-bottom:0.8rem;"><strong>Technology</strong>: "Understand and leverage technologies ethically to enhance efficiencies, complete tasks, and accomplish goals."</div>
+            <div style="background:#2a2a2a; border:2px solid #555; border-radius:10px; padding:0.8rem 1rem; font-size:1.05rem; line-height:1.4; text-align:left;"><strong>Critical Thinking</strong>: "Identify and respond to needs based upon an understanding of situational context and logical analysis of relevant information."</div>
+            <p class="source-line">NACE Career Readiness Competencies, rev. 2021 (Source: <a href="https://www.naceweb.org/career-readiness/competencies/career-readiness-defined/" target="_blank" rel="noopener">naceweb.org</a>)</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h4>Spring 2027: The Real Integration</h4>
+        <ul style="display:inline-block; text-align:left;">
+          <li>The unit moves into Module 11 (Automation Scripting), mid-semester where it belongs</li>
+          <li>New lab: solve one task manually, then the same task through ask.sh, submit both</li>
+          <li>Adversarial question: catch a case where the model proposes a wrong or unsafe command, and explain why you rejected it</li>
+        </ul>
+      </section>
+
+      <section>
+        <h4>Evidence: Proposed, <span class="highlight">Feedback</span> Welcome</h4>
+        <ul style="display:inline-block; text-align:left;">
+          <li>Pre/post confidence survey around the Spring unit and lab</li>
+          <li>Paired lab artifacts per student: manual vs. ask.sh, plus the spot-the-mistake answer</li>
+          <li>Exam performance on command questions: Fall 2026 (no unit until the last week) as a rough baseline vs. Spring 2027</li>
+        </ul>
+        <p class="ask-note">This is the part I most want the group's input on: what would you measure?</p>
+      </section>
+
+      <section>
+        <h4>Still Uncertain</h4>
+        <ul style="display:inline-block; text-align:left;">
+          <li>Crutch or scaffold? Do students internalize commands they confirmed vs. typed?</li>
+          <li>Measuring the right thing: confidence is not competence; cohorts confound exam comparisons (hence my interest in the IRB/SoTL session)</li>
+          <li>Hardware floor: the model needs about 2 GB and a recent laptop/VM</li>
+          <li>How far to lean into "the model is sometimes wrong" as a teaching moment</li>
+        </ul>
+        <p class="ask-note">Course unit: <a href="https://se4cps.github.io/lab/comp-175/#/module-15-agenda-7" target="_blank" rel="noopener">se4cps.github.io/lab/comp-175 (Module 15, item 7)</a> &middot; Script: <a href="https://se4cps.github.io/lab/comp-175/ask.sh" target="_blank" rel="noopener">ask.sh</a></p>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.js"></script>
+  <script>
+    Reveal.initialize({
+      width: 1280,
+      height: 720,
+      margin: 0.1,
+      hash: true,
+      slideNumber: 'c/t'
+    });
+  </script>
+</body>
+
+</html>
