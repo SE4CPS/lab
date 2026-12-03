@@ -480,7 +480,7 @@
 
     <div class="quick-links">
       <a href="./#toc" class="footer-link" target="_self">Schedule</a>
-      <span id="updated-stamp" class="footer-link">Updated: 2026-12-03 14:06 PT</span>
+      <span id="updated-stamp" class="footer-link">Updated: 2026-12-03 14:22 PT</span>
     </div>
 
     <div class="reveal">
@@ -27247,6 +27247,7 @@ else cout &lt;&lt; "Tune up";</pre>
                                 <li><a href="./#/midterm" target="_self">Midterm</a>: Modules 1-6</li>
                                 <li><a href="./#/final" target="_self">Sample Final</a>: Modules 1-9, 11</li>
                                 <li><a href="./#/lab-8" target="_self">Lab 8</a>: Code Reading</li>
+                                <li><a href="./#/homework-8" target="_self">HW 8</a>: Self-Driving Car</li>
                             </ol>
                         </div>
                     </div>
@@ -29030,6 +29031,189 @@ for (int i = 0; i &lt; 3; i++) {
                 </div>
                 </section>
                 <!-- LAB8 GRIDRUNNER END -->
+
+                <!-- HW8 SELFDRIVING START -->
+                <section id="homework-8">
+                <h2 style="text-align:center;">Homework 8</h2>
+                </section>
+                <section data-background-color="#ffffff">
+                <h4>Homework 8: Self-Driving Car</h4>
+                <ul>
+                <li>Design a self-driving car</li>
+                <li>One concept per module</li>
+                <li>Model answers on the right</li>
+                </ul>
+                <p class="fragment note-below">Submit via Canvas. Groups OK, but by submitting you&#39;re confirming you personally understand the work. AI is fine to use, but clearly state which parts used AI and which parts you did without it.</p>
+                </section>
+                <section data-background-color="#ffffff">
+                <div style="display:flex; flex-direction:row; align-items:flex-start; gap:28px;">
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Question 1: 10 pts</p>
+                <p style="text-align:left; font-size:1.7rem; line-height:1.5;">Describe the steps the car's program runs at startup. Why do compiling and linking matter for safety-critical code?</p>
+                </div>
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Answer</p>
+                <div style="background:#2a2a2a;color:#fff;border:2px solid #FF671D;border-radius:12px;padding:1rem 1.3rem;font-size:1.3rem;line-height:1.5;text-align:left;">Power on and self-test, set safe defaults (speed 0.0, engine off), check the sensors, then loop: read speed and distances, decide brake or move. Compiling catches syntax and type errors before the car ever moves; linking connects the object code with the sensor libraries. An error should surface in the garage, not on the road.</div>
+                </div>
+                </div>
+                </section>
+                <section data-background-color="#ffffff">
+                <div style="display:flex; flex-direction:row; align-items:flex-start; gap:28px;">
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Question 2: 10 pts</p>
+                <p style="text-align:left; font-size:1.7rem; line-height:1.5;">Declare variables for speed (mph), nearest-obstacle distance (inches), and engine status, with realistic starting values.</p>
+                </div>
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Answer</p>
+                <pre class="qa-code">double speedMph = 0.0;   // parked
+double obstacleIn = -1.0; // no reading
+bool engineOn = false;</pre>
+                <p style="text-align:left; font-size:1.15rem; line-height:1.45; opacity:0.85; margin-top:0.6rem;">double allows decimal readings; -1.0 marks &quot;not read yet&quot; (0.0 would mean an obstacle is touching the car); the engine is either on or off, so bool.</p>
+                </div>
+                </div>
+                </section>
+                <section data-background-color="#ffffff">
+                <div style="display:flex; flex-direction:row; align-items:flex-start; gap:28px;">
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Question 3: 10 pts</p>
+                <p style="text-align:left; font-size:1.7rem; line-height:1.5;">Write the branch: brake when the nearest obstacle is closer than 5 meters (distance is stored in inches).</p>
+                </div>
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Answer</p>
+                <pre class="qa-code">const double BRAKE_IN = 196.85; // 5 m
+if (obstacleIn &lt; BRAKE_IN) {
+    applyBrakes();
+} else {
+    holdSpeed(speedMph);
+}</pre>
+                <p style="text-align:left; font-size:1.15rem; line-height:1.45; opacity:0.85; margin-top:0.6rem;">5 m is 196.85 inches. A fresh -1.0 reading also brakes, which is the safe default.</p>
+                </div>
+                </div>
+                </section>
+                <section data-background-color="#ffffff">
+                <div style="display:flex; flex-direction:row; align-items:flex-start; gap:28px;">
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Question 4: 10 pts</p>
+                <p style="text-align:left; font-size:1.7rem; line-height:1.5;">Which loop fits &quot;keep checking the sensors while the engine runs&quot;, and why? Write it.</p>
+                </div>
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Answer</p>
+                <pre class="qa-code">while (engineOn) {
+    obstacleIn = readObstacleIn();
+    if (obstacleIn &lt; BRAKE_IN) {
+        applyBrakes();
+    } else {
+        holdSpeed(speedMph);
+    }
+    engineOn = readEngineStatus();
+}</pre>
+                <p style="text-align:left; font-size:1.15rem; line-height:1.45; opacity:0.85; margin-top:0.6rem;">A while loop: the number of checks is unknown ahead of time, and it stops as soon as the engine goes off.</p>
+                </div>
+                </div>
+                </section>
+                <section data-background-color="#ffffff">
+                <div style="display:flex; flex-direction:row; align-items:flex-start; gap:28px;">
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Question 5: 10 pts</p>
+                <p style="text-align:left; font-size:1.7rem; line-height:1.5;">The car has exactly four distance sensors. Fixed array or vector? Declare it.</p>
+                </div>
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Answer</p>
+                <pre class="qa-code">// front, back, left, right
+double sensorsIn[4] =
+    {-1.0, -1.0, -1.0, -1.0};</pre>
+                <p style="text-align:left; font-size:1.15rem; line-height:1.45; opacity:0.85; margin-top:0.6rem;">A fixed array: the count never changes, so a growable vector adds nothing.</p>
+                </div>
+                </div>
+                </section>
+                <section data-background-color="#ffffff">
+                <div style="display:flex; flex-direction:row; align-items:flex-start; gap:28px;">
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Question 6: 10 pts</p>
+                <p style="text-align:left; font-size:1.7rem; line-height:1.5;">Design the signature of a function that decides whether a lane change is safe. Why that return type?</p>
+                </div>
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Answer</p>
+                <pre class="qa-code">bool isLaneChangeSafe(
+    double frontGapIn,
+    double rearGapIn,
+    double sideGapIn,
+    double speedMph);</pre>
+                <p style="text-align:left; font-size:1.15rem; line-height:1.45; opacity:0.85; margin-top:0.6rem;">It returns bool because a lane change is either safe or not: true means go, false means stay.</p>
+                </div>
+                </div>
+                </section>
+                <section data-background-color="#ffffff">
+                <div style="display:flex; flex-direction:row; align-items:flex-start; gap:28px;">
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Question 7: 10 pts</p>
+                <p style="text-align:left; font-size:1.7rem; line-height:1.5;">Sketch a Car class: which data members and member functions does it need?</p>
+                </div>
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Answer</p>
+                <pre class="qa-code">class Car {
+private:
+    double speedMph = 0.0;
+    double sensorsIn[4] =
+        {-1.0, -1.0, -1.0, -1.0};
+    bool engineOn = false;
+public:
+    void readSensors();
+    void applyBrakes();
+};</pre>
+                <p style="text-align:left; font-size:1.15rem; line-height:1.45; opacity:0.85; margin-top:0.6rem;">Data members hold the live state; readSensors() refreshes it, applyBrakes() acts on it. Note the functions are public, the data private.</p>
+                </div>
+                </div>
+                </section>
+                <section data-background-color="#ffffff">
+                <div style="display:flex; flex-direction:row; align-items:flex-start; gap:28px;">
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Question 8: 10 pts</p>
+                <p style="text-align:left; font-size:1.7rem; line-height:1.5;">The car logs every trip to a file. Which stream do you open, and in which mode?</p>
+                </div>
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Answer</p>
+                <pre class="qa-code">ofstream log("trip_log.txt",
+             ios::app);</pre>
+                <p style="text-align:left; font-size:1.15rem; line-height:1.45; opacity:0.85; margin-top:0.6rem;">An output file stream in append mode: each new trip is added, instead of erasing the previous log.</p>
+                </div>
+                </div>
+                </section>
+                <section data-background-color="#ffffff">
+                <div style="display:flex; flex-direction:row; align-items:flex-start; gap:28px;">
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Question 9: 10 pts</p>
+                <p style="text-align:left; font-size:1.7rem; line-height:1.5;">Define an exception for an invalid sensor reading and show how it is thrown and caught.</p>
+                </div>
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Answer</p>
+                <pre class="qa-code">class BadReading : public exception {};
+try {
+    double d = readSensorIn();
+    if (d &lt; 0.0)
+        throw BadReading();
+    obstacleIn = d;
+} catch (const BadReading&amp;) {
+    applyBrakes();
+    engineOn = false;
+}</pre>
+                <p style="text-align:left; font-size:1.15rem; line-height:1.45; opacity:0.85; margin-top:0.6rem;">A negative distance cannot be trusted, so the catch block brakes and stops: fail safe.</p>
+                </div>
+                </div>
+                </section>
+                <section data-background-color="#ffffff">
+                <div style="display:flex; flex-direction:row; align-items:flex-start; gap:28px;">
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Question 10: 10 pts</p>
+                <p style="text-align:left; font-size:1.7rem; line-height:1.5;">Which single element of your design matters most for passenger safety, and why?</p>
+                </div>
+                <div style="flex:1 1 0;">
+                <p class="qa-label">Answer</p>
+                <div style="background:#2a2a2a;color:#fff;border:2px solid #FF671D;border-radius:12px;padding:1rem 1.3rem;font-size:1.3rem;line-height:1.5;text-align:left;">The brake branch (Q3) is the safety-critical core: it is the one decision that physically stops the car. The exception path (Q9) backs it up: when a sensor cannot be trusted, the safe default is to brake. When in doubt, assume danger.</div>
+                </div>
+                </div>
+                </section>
+                <!-- HW8 SELFDRIVING END -->
 
 <section id="final-project">
 <h2 style="text-align:center;">Final Project</h2>
